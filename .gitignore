@@ -1,0 +1,8 @@
+*
+!index.html
+!words.js
+!grammar.js
+!sw.js
+!manifest.webmanifest
+!icon-*.png
+!.gitignore
