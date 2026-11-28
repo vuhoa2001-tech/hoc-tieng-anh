@@ -108,6 +108,21 @@ input[type=range]{width:100%;height:36px}
 .gchip:disabled{opacity:1}
 .gchip.ok{background:#d9f3e4;outline:2px solid var(--ok)}.gchip.bad{background:#fbdcdc;outline:2px solid var(--bad)}
 .gsent{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.abtn{display:flex;min-height:52px;padding:12px 18px;border-radius:18px;background:var(--yellow);font-weight:600;align-items:center;justify-content:center;text-decoration:none;color:var(--navy);margin:10px 0}
+body.ai .tabs{display:none}
+.mu{display:flex;justify-content:flex-end;margin:10px 0}.mu.l{justify-content:flex-start}
+.bub{max-width:92%;border-radius:20px;padding:12px 14px;overflow-wrap:anywhere;white-space:pre-wrap}
+.bub.u{background:#FFF3B8;border-bottom-right-radius:6px}
+.bub.a{background:#fff;box-shadow:var(--sh);border:1px solid #f0f0f7;border-bottom-left-radius:6px;white-space:normal;width:92%}
+.corr{background:#FFE0EC;border-radius:14px;padding:10px 12px;margin-bottom:10px;white-space:pre-wrap}
+.corr .o{text-decoration:line-through;color:var(--bad)}
+.rep{font-size:20px;font-weight:600;margin:4px 0}
+.rvi{font-size:16px;color:var(--mute);margin:4px 0 6px}
+.wc{display:flex;align-items:center;gap:8px;background:var(--t3);border-radius:14px;padding:4px 4px 4px 12px;margin:6px 0}
+.aicomp{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 12px calc(8px + var(--sab));z-index:20}
+.aicomp .row{max-width:560px;margin:0 auto;align-items:flex-end}
+.aicomp textarea{min-height:52px;height:52px;resize:none;line-height:1.3;padding:12px 14px;overflow-y:auto;flex:1;width:auto;min-width:0}
+.aicomp button{min-height:52px;padding:0 14px;flex:none}
 </style>
 </head>
 <body>
@@ -125,7 +140,7 @@ input[type=range]{width:100%;height:36px}
 <script>
 "use strict";
 (function(){
-var VERSION="1.1",KEY="htta_v1";
+var VERSION="1.2",KEY="htta_v1";
 var TOPICS=[["giao-tiep","Giao tiếp","💬"],["xay-dung","Xây dựng","🏗️"],["ca-phe","Cà phê","☕"],["van-phong","Văn phòng","✉️"],["cua-toi","Từ của tôi","⭐"]];
 var $app=document.getElementById("app");
 function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]});}
@@ -138,12 +153,12 @@ function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(M
 function reEsc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
 
 /* ---------- storage ---------- */
-function defaults(){return{version:1,settings:{dailyNew:6,topics:TOPICS.map(function(t){return t[0]}),autoSpeak:true,rate:0.9},cards:{},customWords:[],log:{},pronHistory:[],grammar:{lessons:{},ex:{}}}}
+function defaults(){return{version:1,settings:{dailyNew:6,topics:TOPICS.map(function(t){return t[0]}),autoSpeak:true,rate:0.9},cards:{},customWords:[],log:{},pronHistory:[],grammar:{lessons:{},ex:{}},ai:{model:"",showVi:true,mode:"free",chats:{},mistakes:[],privSeen:false}}}
 var S=load(),warned=false;
 function load(){var d=defaults();try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);return merge(d,o)}}catch(x){}return d}
-function merge(d,o){if(!o||typeof o!=="object")return d;if(o.settings)for(var k in o.settings)d.settings[k]=o.settings[k];if(o.cards&&typeof o.cards==="object")d.cards=o.cards;if(Array.isArray(o.customWords))d.customWords=o.customWords;if(o.log&&typeof o.log==="object")d.log=o.log;if(Array.isArray(o.pronHistory))d.pronHistory=o.pronHistory;if(o.grammar&&typeof o.grammar==='object'){var g=o.grammar;if(g.lessons&&typeof g.lessons==='object'&&!Array.isArray(g.lessons))d.grammar.lessons=g.lessons;if(g.ex&&typeof g.ex==='object'&&!Array.isArray(g.ex))d.grammar.ex=g.ex}return d}
+function merge(d,o){if(!o||typeof o!=="object")return d;if(o.settings)for(var k in o.settings)d.settings[k]=o.settings[k];if(o.cards&&typeof o.cards==="object")d.cards=o.cards;if(Array.isArray(o.customWords))d.customWords=o.customWords;if(o.log&&typeof o.log==="object")d.log=o.log;if(Array.isArray(o.pronHistory))d.pronHistory=o.pronHistory;if(o.grammar&&typeof o.grammar==='object'){var g=o.grammar;if(g.lessons&&typeof g.lessons==='object'&&!Array.isArray(g.lessons))d.grammar.lessons=g.lessons;if(g.ex&&typeof g.ex==='object'&&!Array.isArray(g.ex))d.grammar.ex=g.ex}if(o.ai&&typeof o.ai==="object"){var a=o.ai,t=d.ai;if(typeof a.model==="string")t.model=a.model;if(typeof a.showVi==="boolean")t.showVi=a.showVi;if(a.chats&&typeof a.chats==="object"&&!Array.isArray(a.chats))t.chats=a.chats;if(Array.isArray(a.mistakes))t.mistakes=a.mistakes.slice(-200);if(/^(free|scen|fix|qa)$/.test(a.mode))t.mode=a.mode;t.privSeen=!!a.privSeen}return d}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){if(!warned){warned=true;toast("⚠️ Không lưu được dữ liệu (có thể đang dùng chế độ riêng tư). Tiến độ sẽ mất khi đóng trang.")}}}
-function dayLog(d){d=d||today();var l=S.log[d];if(!l){l=S.log[d]={seconds:0,newCount:0,reviewCount:0,pronCount:0,quizDone:0,quizCorrect:0,quizTotal:0,grammarCount:0,grammarLesson:0}}return l}
+function dayLog(d){d=d||today();var l=S.log[d];if(!l){l=S.log[d]={seconds:0,newCount:0,reviewCount:0,pronCount:0,quizDone:0,quizCorrect:0,quizTotal:0,grammarCount:0,grammarLesson:0,aiCount:0}}return l}
 function toast(m){var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3500)}
 
 /* ---------- words ---------- */
@@ -167,7 +182,7 @@ function unlock(){if(unlocked)return;unlocked=true;try{var u=new SpeechSynthesis
 /* ---------- time tracking ---------- */
 var lastAct=Date.now(),tickN=0;
 ["pointerdown","keydown","touchstart","scroll","click"].forEach(function(ev){window.addEventListener(ev,function(){lastAct=Date.now()},{passive:true,capture:true})});
-function isStudy(){var h=location.hash;return/^#\/(cards|pron|quiz|gram)/.test(h)&&!/^#\/(cards|gram)$/.test(h)}
+function isStudy(){var h=location.hash;return/^#\/(cards|pron|quiz|gram|ai)/.test(h)&&!/^#\/(cards|gram)$/.test(h)}
 setInterval(function(){if(!document.hidden&&isStudy()&&Date.now()-lastAct<=60000){dayLog().seconds++;if(++tickN%10===0)save()}},1000);
 document.addEventListener("visibilitychange",function(){if(document.hidden)save()});
 
@@ -186,7 +201,7 @@ function modal(html,cb){var ov=document.createElement("div");ov.className="ov";o
 function ask(o){return new Promise(function(res){var h='<h2 style="margin-top:0">'+e(o.title)+'</h2><p>'+e(o.text||"")+'</p>'+(o.input?'<input type="text" id="askin" autocapitalize="characters" autocomplete="off" placeholder="'+e(o.input)+'">':"")+'<div class="acts"><button class="btn-ghost" id="askno">Huỷ</button><button class="'+(o.cls||"btn-main")+'" id="askok">'+e(o.ok||"Đồng ý")+'</button></div>';modal(h,function(ov){ov.querySelector("#askno").onclick=function(){ov.remove();res(null)};ov.querySelector("#askok").onclick=function(){var v=o.input?ov.querySelector("#askin").value.trim():true;ov.remove();res(v)};ov.addEventListener("click",function(ev){if(ev.target===ov)res(null)})})})}
 
 /* ---------- streak / stats ---------- */
-function active(l){return l&&(l.newCount+l.reviewCount+l.pronCount+l.quizDone+(l.grammarCount||0)>0||l.seconds>=30)}
+function active(l){return l&&(l.newCount+l.reviewCount+l.pronCount+l.quizDone+(l.grammarCount||0)+(l.aiCount||0)>0||l.seconds>=30)}
 function streak(){var d=today(),n=0;if(!active(S.log[d]))d=addDays(d,-1);while(active(S.log[d])){n++;d=addDays(d,-1)}return n}
 function acc7(){var c=0,t=0,d=today();for(var i=0;i<7;i++){var l=S.log[addDays(d,-i)];if(l){c+=l.quizCorrect||0;t+=l.quizTotal||0}}return t?Math.round(100*c/t):null}
 
@@ -195,7 +210,7 @@ var sess=null,Q=null,P=null;
 function route(){if(!BASE){$app.innerHTML='<div class="card"><h1>😕 Chưa có từ vựng</h1><p>Không tìm thấy file <b>words.js</b>. Hãy kiểm tra lại cách cài đặt hoặc thử tải lại trang.</p><button class="btn-main btn-block" onclick="location.reload()">Tải lại</button></div>';return}
 var h=location.hash.replace(/^#\/?/,"").split("?")[0].split("/");var p=h[0]||"home";
 Array.prototype.forEach.call(document.querySelectorAll("#tabs a"),function(a){a.classList.toggle("on",a.getAttribute("data-t")===p)});
-var fn={home:vHome,cards:vCards,gram:vGram,pron:vPron,quiz:vQuiz,more:vMore}[p]||vHome;fn(h);window.scrollTo(0,0)}
+var fn={home:vHome,cards:vCards,gram:vGram,pron:vPron,quiz:vQuiz,more:vMore,ai:vAi}[p]||vHome;document.body.classList.toggle("ai",p==="ai");if(p!=="ai")$app.style.paddingBottom="";fn(h);window.scrollTo(0,0)}
 window.addEventListener("hashchange",route);
 function go(h){if(location.hash===h)route();else location.hash=h}
 
@@ -207,17 +222,17 @@ var gr=GR(),nx=gNext(),gSub,gAct,gBtn;
 if(!gr){gSub="Chưa có bài ngữ pháp";gAct="#/gram";gBtn="Mở"}
 else if(gWeekN()<2&&!l.grammarLesson&&nx){gSub="1 bài mới: Bài "+(gIdx(nx.id)+1)+" · "+e(nx.title);gAct="#/gram/"+nx.id;gBtn="Học"}
 else{gSub="Ôn 5 câu";gAct="#/gram/review";gBtn="Ôn"}
-var d1=l.newCount>=lim,d2=total>0&&due===0,d3=!!l.grammarLesson||(l.grammarCount||0)>=5,d4=l.pronCount>=5,d5=l.quizDone>=1;
+var d1=l.newCount>=lim,d2=total>0&&due===0,d3=!!l.grammarLesson||(l.grammarCount||0)>=5,d4=l.pronCount>=5,d5=l.quizDone>=1||(l.aiCount||0)>=5;
 function plan(done,title,sub,act,btn){return'<div class="plan'+(done?" done":"")+'"><div class="chk">'+(done?"✓":"")+'</div><div class="grow"><b>'+title+'</b><small>'+sub+'</small></div><button class="btn-main btn-sm" data-go="'+act+'">'+btn+'</button></div>'}
-$app.innerHTML='<div class="hero"><div class="big">Chào bạn! 👋</div><p style="font-size:19px;margin:6px 0">🔥 <b>'+streak()+'</b> ngày liên tiếp</p><p style="margin:2px 0">Hôm nay đã học <b>'+mins+' phút</b> / 30 phút</p><div class="bar"><i style="width:'+pct+'%"></i></div></div>'
+$app.innerHTML='<div class="hero"><div class="row" style="gap:12px"><img src="icon-192.png" alt="" width="40" height="40" style="width:40px;height:40px;border-radius:10px;flex:none"><div class="big">Chào bạn! 👋</div></div><p style="font-size:19px;margin:6px 0">🔥 <b>'+streak()+'</b> ngày liên tiếp</p><p style="margin:2px 0">Hôm nay đã học <b>'+mins+' phút</b> / 30 phút</p><div class="bar"><i style="width:'+pct+'%"></i></div></div>'
 +'<h2 style="margin-top:6px">Kế hoạch hôm nay</h2>'
 +plan(d1,"1. Học từ mới","Đã học "+Math.min(l.newCount,lim)+"/"+lim+" từ","#/cards/session","Học")
 +plan(d2,"2. Ôn tập thẻ",due+" từ đến hạn","#/cards/session","Ôn")
 +plan(d3,"3. Ngữ pháp",gSub,gAct,gBtn)
 +plan(d4,"4. Phát âm","5 câu ("+Math.min(l.pronCount,5)+"/5)","#/pron","Nói")
-+plan(d5,"5. Luyện tập","1 bài 10 câu","#/quiz","Làm")
++plan(d5,"5. Luyện tập / Trò chuyện AI","Làm 1 bài 10 câu hoặc nhắn 5 tin cho AI ("+Math.min(l.aiCount||0,5)+"/5)","#/quiz","Làm")
 +'<div class="stats"><div class="stat" style="background:var(--t6)"><b>'+total+'</b><small>từ đã học</small></div><div class="stat" style="background:var(--t3)"><b>'+mastered+'</b><small>từ đã thuộc</small></div><div class="stat" style="background:var(--t1)"><b>'+(a==null?"–":a+"%")+'</b><small>đúng 7 ngày</small></div></div>'
-+'<div class="disabled-card">🤖 Trò chuyện với AI<br><small>Sắp có (đợt 2)</small></div>'}
++'<button class="btn-block" data-go="#/ai" style="background:var(--t2);min-height:76px;margin:12px 0;border-radius:20px;flex-direction:column;gap:2px;font-size:19px">🤖 Trò chuyện với AI<small style="font-weight:500;font-size:15px;color:var(--mute)">Gia sư tiếng Anh · hôm nay '+(l.aiCount||0)+' tin nhắn</small></button>'}
 
 /* ---------- 2. cards ---------- */
 function newWordsPool(){var tp=S.settings.topics;return ALL().filter(function(w){return tp.indexOf(w.topic)>=0&&!S.cards[w.id]})}
@@ -410,6 +425,7 @@ $app.innerHTML='<h1>⚙️ Thêm</h1><div class="card"><label class="f" style="m
 +'<label class="f">Chủ đề đang học</label><div class="chips">'+TOPICS.map(function(t){return'<button class="chip'+(st.topics.indexOf(t[0])>=0?" on":"")+'" data-act="stopic" data-v="'+t[0]+'">'+t[2]+' '+t[1]+'</button>'}).join("")+'</div>'
 +'<div class="switch"><span><b>Tự đọc khi lật thẻ</b></span><input type="checkbox" id="s_auto"'+(st.autoSpeak?" checked":"")+'></div>'
 +'<label class="f">Tốc độ đọc: <span id="vr">'+Number(st.rate).toFixed(2)+'</span></label><input type="range" id="s_rate" min="0.6" max="1.1" step="0.05" value="'+st.rate+'"><button class="btn-sm" style="margin-top:6px" data-act="say" data-t="Nice to meet you" data-r="cfg">🔊 Nghe thử</button></div>'
++'<div class="card"><button class="btn-block" data-go="#/ai/settings">🤖 Cài đặt AI (chìa khoá Gemini)</button></div>'
 +'<div class="card"><button class="btn-block" data-act="backup">💾 Sao lưu tiến độ</button><button class="btn-block" style="margin-top:10px" data-act="restore">📂 Khôi phục từ file</button><input type="file" id="s_file" accept=".json,application/json" style="display:none"><button class="btn-block btn-bad" style="margin-top:10px" data-act="wipe">🗑️ Xoá toàn bộ tiến độ</button></div>'
 +'<div class="card" style="background:var(--t2)"><b>📖 Hướng dẫn: 30 phút mỗi ngày</b><ul style="padding-left:20px;margin:8px 0 0"><li><b>5 phút</b> học từ mới</li><li><b>10 phút</b> ôn thẻ</li><li><b>5 phút</b> ngữ pháp (2 bài mới mỗi tuần, các ngày khác ôn lại)</li><li><b>5 phút</b> phát âm</li><li><b>5 phút</b> luyện tập</li></ul></div>'
 +'<div class="card" style="background:var(--t5)"><b>📱 Thêm vào màn hình chính iPhone</b><ol style="padding-left:20px;margin:8px 0 0"><li>Mở trang này bằng <b>Safari</b>.</li><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên).</li><li>Chọn <b>“Thêm vào MH chính”</b>.</li><li>Bấm <b>Thêm</b>.</li></ol></div><p class="center muted">Học Tiếng Anh · phiên bản '+VERSION+'</p>';
@@ -423,11 +439,148 @@ if(!o||typeof o!=="object"||!o.cards||typeof o.cards!=="object"||Array.isArray(o
 ask({title:"Khôi phục tiến độ?",text:"Tiến độ hiện tại sẽ bị thay bằng dữ liệu trong file ("+Object.keys(o.cards).length+" từ đã học).",ok:"Khôi phục"}).then(function(v){if(!v)return;S=merge(defaults(),o);sess=null;P=null;Q=null;save();toast("Đã khôi phục ✓");route()})};fr.readAsText(f)}
 function wipe(){ask({title:"Xoá toàn bộ tiến độ?",text:"Mọi tiến độ và từ của bạn sẽ mất. Để chắc chắn, hãy gõ XOA vào ô dưới.",input:"Gõ XOA",ok:"Xoá hết",cls:"btn-bad"}).then(function(v){if(v===null)return;if(String(v).toUpperCase()!=="XOA"){toast("Chưa đúng, chưa xoá gì cả");return}S=defaults();sess=null;P=null;Q=null;save();toast("Đã xoá tiến độ");go("#/home")})}
 
+/* ---------- 7. AI tutor (Gemini) ---------- */
+var AIK="htta_ai_key",AIB="https://generativelanguage.googleapis.com/v1beta";
+var AI={busy:false,changing:false,mic:false,draft:""};
+var MODES=[["free","💬","Tự do"],["scen","🎭","Tình huống"],["fix","✍️","Sửa câu"],["qa","❓","Hỏi đáp"]];
+var SCENS=[["a","📞","Gọi điện cho người mua cà phê","You play a foreign coffee buyer on a phone call. Ask about the price, moisture and quantity of the learner's coffee."],
+["b","🏗️","Nghiệm thu công trình với kỹ sư nước ngoài","You play a foreign engineer inspecting rebar and concrete at a construction site."],
+["c","✉️","Viết email cho đối tác","Help the learner draft a short work email step by step: ask one thing at a time (who, why, details), then show the short draft."],
+["d","🍽️","Gọi món ở quán ăn / khách sạn","You play a waiter or a hotel receptionist. The learner is the guest."]];
+var FALLBACK=["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-2.5-flash-lite","gemini-2.5-flash"];
+var SCHEMA={type:"OBJECT",properties:{correction:{type:"OBJECT",properties:{hasError:{type:"STRING"},original:{type:"STRING"},fixed:{type:"STRING"},explainVi:{type:"STRING"},lesson:{type:"STRING"}}},reply:{type:"STRING"},replyVi:{type:"STRING"},newWords:{type:"ARRAY",items:{type:"OBJECT",properties:{en:{type:"STRING"},vi:{type:"STRING"}}}}},required:["reply","replyVi"]};
+function getKey(){try{return localStorage.getItem(AIK)||""}catch(x){return""}}
+function setKey(k){try{localStorage.setItem(AIK,k);return true}catch(x){return false}}
+function delKey(){try{localStorage.removeItem(AIK)}catch(x){}}
+function maskKey(k){return k.length>8?k.slice(0,4)+"••••"+k.slice(-4):"••••"}
+function aiChat(m){m=m||S.ai.mode;var c=S.ai.chats[m];if(!c||typeof c!=="object"||!Array.isArray(c.msgs))c=S.ai.chats[m]={msgs:[],scen:"",err:""};return c}
+function aiTrim(ch){if(ch.msgs.length>60)ch.msgs=ch.msgs.slice(-60)}
+function scenOf(id){for(var i=0;i<SCENS.length;i++)if(SCENS[i][0]===id)return SCENS[i];return null}
+function aiSystem(mode,scen){var les=(GR()||[]).map(function(l){return l.id+" "+l.title}).join("; ");
+var s="You are a friendly English tutor for a middle-aged Vietnamese beginner (A1-A2) who runs a coffee-buying agency, supervises construction acceptance, and writes work emails. Always answer ONLY as JSON: {\"correction\":{\"hasError\":\"yes\" or \"no\",\"original\":\"\",\"fixed\":\"\",\"explainVi\":\"\",\"lesson\":\"\"},\"reply\":\"\",\"replyVi\":\"\",\"newWords\":[{\"en\":\"\",\"vi\":\"\"}]}. "
++"If the learner's last message contains English mistakes: hasError=\"yes\", original = their sentence, fixed = the corrected sentence, explainVi = 1-2 short sentences in simple Vietnamese, lesson = the most relevant id from this list or \"\": "+les+". If there are no mistakes: hasError=\"no\" and leave the other correction fields empty. "
++"If the learner writes Vietnamese, help them say it in English: hasError=\"yes\", original = their Vietnamese, fixed = the English, explainVi = how to say it. "
++"reply = your next turn in very simple English, max 2 short sentences, ending with a simple question to keep the conversation going (unless the MODE says otherwise). replyVi = natural Vietnamese translation of reply. newWords = up to 3 useful words from this turn (en, vi). Never ask for personal or sensitive data. ";
+if(mode==="scen"){var sc=scenOf(scen);s+="MODE: role-play. "+(sc?sc[3]:"")+" Stay in character. If the learner message is \"Start the role-play now.\", open the conversation in character with a short greeting and a question; correction must be empty (hasError=\"no\").";}
+else if(mode==="fix")s+="MODE: correct-text. The learner pastes English or Vietnamese text (a sentence or email). Put the full corrected English text in correction.fixed (original = their text, explainVi = main fixes in simple Vietnamese). reply = a short encouragement only, with NO question at the end.";
+else if(mode==="qa")s+="MODE: Q&A. The learner asks about grammar or words in Vietnamese. Put the explanation in simple Vietnamese in replyVi and a simple English example sentence in reply. Fill correction only if they wrote English with mistakes.";
+else s+="MODE: free chat. Chat about daily life and work.";
+return s}
+async function aiFx(path,key,body){var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},30000),r,j=null;
+try{var o={method:body?"POST":"GET",headers:{"x-goog-api-key":key},signal:ctl.signal};if(body){o.headers["Content-Type"]="application/json";o.body=body}
+r=await fetch(AIB+path,o);try{j=await r.json()}catch(x){}}catch(x){throw{net:1}}finally{clearTimeout(tm)}
+if(!r.ok)throw{status:r.status,msg:(j&&j.error&&j.error.message)||""};
+return j||{}}
+function aiPick(list){var ok=[],names=[];(list||[]).forEach(function(m){var n=String(m&&m.name||"").replace(/^models\//,"");names.push(n);if((m.supportedGenerationMethods||[]).indexOf("generateContent")<0)return;if(/preview|exp|image|tts|live|audio|embedding|thinking|vision|learnlm|gemma/i.test(n))return;var t=n.indexOf("flash-lite")>=0?2:n.indexOf("flash")>=0?1:0;if(!t)return;var v=n.match(/gemini-(\d+(?:\.\d+)?)/);ok.push({n:n,t:t,v:v?parseFloat(v[1]):0})});
+ok.sort(function(a,b){return b.t-a.t||b.v-a.v});if(ok.length)return ok[0].n;
+for(var i=0;i<FALLBACK.length;i++)if(names.indexOf(FALLBACK[i])>=0)return FALLBACK[i];return FALLBACK[0]}
+async function aiDiscover(key){var j=await aiFx("/models?pageSize=200",key||getKey());var m=aiPick(j.models);S.ai.model=m;save();return m}
+function aiParse(t){var s=String(t||"").trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,""),o=null;
+try{o=JSON.parse(s)}catch(x){var a=s.indexOf("{"),b=s.lastIndexOf("}");if(a>=0&&b>a){try{o=JSON.parse(s.slice(a,b+1))}catch(y){}}}
+if(!o||typeof o!=="object"||Array.isArray(o)||!("reply"in o||"correction"in o))return{correction:null,reply:String(t||"").trim(),replyVi:"",newWords:[]};
+var c=o.correction,cor=null;if(c&&typeof c==="object"){var f=String(c.fixed||"").trim(),og=String(c.original||"").trim();if(String(c.hasError||"").toLowerCase()!=="no"&&f&&f.toLowerCase()!==og.toLowerCase())cor={original:og,fixed:f,explainVi:String(c.explainVi||""),lesson:gLesson(String(c.lesson||""))?String(c.lesson):""}}
+var nw=(Array.isArray(o.newWords)?o.newWords:[]).filter(function(w){return w&&w.en&&w.vi}).slice(0,3).map(function(w){return{en:String(w.en).trim(),vi:String(w.vi).trim()}});
+return{correction:cor,reply:String(o.reply||"").trim(),replyVi:String(o.replyVi||"").trim(),newWords:nw}}
+async function aiRequest(ch,mode){var key=getKey();if(!key)throw{nokey:1};
+var hist=ch.msgs.slice(-20).map(function(m){return{role:m.role,parts:[{text:String(m.text||"")}]}});while(hist.length&&hist[0].role!=="user")hist.shift();
+var sys=aiSystem(mode,ch.scen),schema=true,redo=false;
+for(var n=0;n<4;n++){var model=S.ai.model||await aiDiscover(key);
+var gc={temperature:0.7,maxOutputTokens:1024};if(schema){gc.responseMimeType="application/json";gc.responseSchema=SCHEMA}
+try{var j=await aiFx("/models/"+encodeURIComponent(model)+":generateContent",key,JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist,generationConfig:gc}));
+var cd=(j.candidates||[])[0],txt=cd&&cd.content&&cd.content.parts?cd.content.parts.map(function(p){return p.text||""}).join(""):"";
+if(!txt.trim())throw{empty:1};return aiParse(txt)}
+catch(er){if(er.status===404&&!redo){redo=true;S.ai.model="";continue}
+if(er.status===400&&schema&&/schema|mime|response/i.test(er.msg||"")&&!/api key/i.test(er.msg||"")){schema=false;continue}
+throw er}}
+throw{status:0}}
+function aiErrText(er){if(er.net)return"Không có mạng hoặc mạng chậm, thử lại nhé.";if(er.nokey)return"Chưa có chìa khoá. Vào Cài đặt AI để nhập.";if(er.empty)return"AI chưa trả lời được câu này. Hãy thử viết câu khác nhé.";var s=er.status;if(s===400||s===401||s===403)return"Chìa khoá không đúng hoặc đã bị xoá. Vào Cài đặt AI để dán lại.";if(s===429)return"Đã hết lượt miễn phí tạm thời. Thử lại sau ít phút (hoặc ngày mai).";return"AI đang gặp trục trặc (mã lỗi "+(s||"?")+"). Thử lại sau nhé."}
+function aiSend(text,hidden){if(AI.busy)return;var ch=aiChat();
+if(ch.err&&ch.msgs.length&&!ch.msgs[ch.msgs.length-1].hidden&&!hidden)ch.msgs.pop();
+ch.err="";ch.msgs.push({role:"user",text:text,hidden:!!hidden});
+if(!hidden){var l=dayLog();l.aiCount=(l.aiCount||0)+1;S.ai.privSeen=true}
+aiTrim(ch);save();aiRun(ch)}
+function aiRun(ch){var mode=S.ai.mode;AI.busy=true;ch.err="";aiRender();
+aiRequest(ch,mode).then(function(d){ch.msgs.push({role:"model",text:d.reply,data:d});
+if(d.correction){S.ai.mistakes.push({date:today(),original:d.correction.original,fixed:d.correction.fixed,explainVi:d.correction.explainVi,lesson:d.correction.lesson});if(S.ai.mistakes.length>200)S.ai.mistakes=S.ai.mistakes.slice(-200)}})
+.catch(function(er){ch.err=aiErrText(er||{})})
+.then(function(){AI.busy=false;aiTrim(ch);save();if(location.hash==="#/ai"&&S.ai.mode===mode)aiRender()})}
+function aiPad(){var c=document.getElementById("aicomp");$app.style.paddingBottom=(c&&c.style.display!=="none"?c.offsetHeight+24:24)+"px"}
+function aiBub(x,i){if(x.role==="user")return'<div class="mu"><div class="bub u">'+e(x.text)+'</div></div>';
+var d=x.data&&typeof x.data==="object"?x.data:{reply:x.text,replyVi:"",newWords:[],correction:null},h='<div class="mu l"><div class="bub a">',c=d.correction;
+if(c&&c.fixed){h+='<div class="corr"><div>✏️ Bạn viết: <span class="o">'+e(c.original)+'</span></div><div style="margin-top:6px">✅ Nên viết: <b>'+e(c.fixed)+'</b></div><button class="btn-sm" style="margin-top:6px;min-height:44px" data-act="say" data-t="'+e(c.fixed)+'" aria-label="Nghe">🔊 Nghe</button>'+(c.explainVi?'<div style="margin-top:6px">'+e(c.explainVi)+'</div>':"")+(c.lesson&&gLesson(c.lesson)?'<div><button class="btn-sm" style="margin-top:8px" data-go="#/gram/'+e(c.lesson)+'">📘 Học Bài '+(gIdx(c.lesson)+1)+'</button></div>':"")+'</div>'}
+if(d.reply)h+='<div class="rep">'+e(d.reply)+' <button class="btn-sm" style="min-height:44px;padding:4px 10px" data-act="say" data-t="'+e(d.reply)+'" aria-label="Nghe">🔊</button></div>';
+if(S.ai.showVi&&d.replyVi)h+='<div class="rvi">'+e(d.replyVi)+'</div>';
+(Array.isArray(d.newWords)?d.newWords:[]).forEach(function(w,j){var have=aiHave(w.en);h+='<div class="wc"><span class="grow"><b>'+e(w.en)+'</b> – '+e(w.vi)+'</span>'+(have?'<span style="padding:0 12px">✓</span>':'<button class="btn-sm" data-act="aiaddw" data-mi="'+i+'" data-wi="'+j+'" aria-label="Thêm vào Từ của tôi">➕</button>')+'</div>'});
+return h+'</div></div>'}
+function aiHave(en){en=String(en||"").trim().toLowerCase();return ALL().some(function(w){return String(w.en).toLowerCase()===en})}
+function aiRender(){var box=document.getElementById("aimsgs");if(!box)return;var m=S.ai.mode,ch=aiChat(),h="",comp=document.getElementById("aicomp");
+if(m==="scen"&&!ch.scen){box.innerHTML='<p class="muted">Chọn một tình huống. AI sẽ mở đầu cuộc trò chuyện.</p>'+SCENS.map(function(s){return'<button class="lrow" data-act="aiscen" data-v="'+s[0]+'"><span style="font-size:30px">'+s[1]+'</span><div class="grow"><b>'+e(s[2])+'</b></div></button>'}).join("");comp.style.display="none";aiPad();return}
+comp.style.display="";var vis=[];ch.msgs.forEach(function(x,i){if(x&&!x.hidden)vis.push([x,i])});
+if(m==="scen"){var sc=scenOf(ch.scen);if(sc)h+='<p class="center muted" style="margin:4px 0">'+sc[1]+' '+e(sc[2])+'</p>'}
+if(!vis.length&&!AI.busy&&!ch.err)h+='<div class="card" style="background:var(--t2)">'+({free:"Hãy nhắn bằng tiếng Anh hoặc tiếng Việt. AI sẽ sửa lỗi và trả lời bằng tiếng Anh đơn giản.",scen:"Đang bắt đầu…",fix:"Dán câu hoặc email (tiếng Anh hoặc tiếng Việt) vào ô bên dưới. AI sẽ sửa giúp bạn.",qa:"Hỏi bằng tiếng Việt về ngữ pháp hoặc từ vựng. Ví dụ: “Khi nào dùng a và an?”"})[m]+'</div>';
+vis.forEach(function(p){h+=aiBub(p[0],p[1])});
+if(AI.busy)h+='<div class="mu l"><div class="bub a muted">AI đang trả lời…</div></div>';
+if(ch.err&&!AI.busy)h+='<div class="help" style="background:#fdecec"><b>'+e(ch.err)+'</b><button class="btn-main btn-block" style="margin-top:8px" data-act="airetry">🔁 Gửi lại</button></div>';
+box.innerHTML=h;var sb=document.getElementById("aisend");if(sb)sb.disabled=AI.busy;aiPad();window.scrollTo(0,document.body.scrollHeight)}
+function vAi(h){var sub=h[1];if(sub==="settings")return vAiSet();if(sub==="mistakes")return vAiMist();if(!getKey())return vAiSet();vAiChat()}
+function vAiChat(){var m=S.ai.mode,ph={free:"Gõ tin nhắn…",scen:"Trả lời bằng tiếng Anh…",fix:"Dán câu hoặc email cần sửa…",qa:"Hỏi bằng tiếng Việt…"}[m];
+$app.innerHTML='<div class="top"><button class="btn-ghost btn-sm" data-go="#/home">← Quay lại</button><div class="grow"></div><button class="btn-sm" data-go="#/ai/mistakes" aria-label="Lỗi hay gặp">📝</button><button class="btn-sm" data-go="#/ai/settings" aria-label="Cài đặt AI">⚙️</button></div>'
++'<div class="chips">'+MODES.map(function(x){return'<button class="chip'+(m===x[0]?" on":"")+'" data-act="aimode" data-v="'+x[0]+'">'+x[1]+' '+x[2]+'</button>'}).join("")+'</div>'
++'<button class="btn-sm" style="width:100%;margin-bottom:6px" data-act="ainew">🆕 Cuộc trò chuyện mới</button><div id="aimsgs"></div>'
++'<div class="aicomp" id="aicomp"><div class="row"><button id="aimic" data-act="aimic" aria-label="Nói">🎤</button><textarea id="aiin" rows="1" placeholder="'+e(ph)+'"></textarea><button class="btn-main" id="aisend" data-act="aisend">Gửi</button></div>'+(S.ai.privSeen?"":'<div id="aipriv" class="muted center" style="font-size:14px;margin-top:4px">Đừng gửi thông tin riêng tư.</div>')+'</div>';
+var ta=document.getElementById("aiin");ta.value=AI.draft||"";function grow(){ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,118)+"px";aiPad()}
+ta.addEventListener("input",function(){AI.draft=ta.value;grow()});grow();aiRender();setTimeout(function(){window.scrollTo(0,document.body.scrollHeight)},40)}
+function aiDoSend(){var ta=document.getElementById("aiin");if(!ta||AI.busy)return;var t=ta.value.trim();if(!t)return;ta.value="";AI.draft="";ta.style.height="auto";var pv=document.getElementById("aipriv");if(pv)pv.remove();aiSend(t,false)}
+function aiMic(){var ta=document.getElementById("aiin"),b=document.getElementById("aimic");if(AI.mic)return;
+function help(){modal('<h2 style="margin-top:0">🎤 Cách nói thay vì gõ</h2><p>Máy chưa dùng được micro ở đây. Trên iPhone, bạn bấm vào ô gõ chữ, rồi bấm biểu tượng <b>micro 🎤 trên bàn phím</b> để đọc chính tả.</p><p>Nếu không thấy micro: <b>Cài đặt → Cài đặt chung → Bàn phím → Bật Đọc chính tả</b>.</p><div class="acts"><button class="btn-main" data-close="1">Đã hiểu</button></div>')}
+if(!srCtor())return help();
+AI.mic=true;b.textContent="🎧";var ok=recognize("",function(o){AI.mic=false;var bb=document.getElementById("aimic");if(bb)bb.textContent="🎤";var t=document.getElementById("aiin");if(o.res&&o.res.heard&&t){t.value=(t.value?t.value+" ":"")+o.res.heard;AI.draft=t.value;t.dispatchEvent(new Event("input"))}else{toast(o.err||"Không nghe thấy gì");if(o.code==="not-allowed"||o.code==="service-not-allowed")help()}});
+if(!ok){AI.mic=false;b.textContent="🎤";help()}}
+/* settings */
+function vAiSet(){var k=getKey(),setup=!k||AI.changing,st=S.ai;
+if(setup){$app.innerHTML=topbar("Cài đặt AI","#/home")+'<h2 style="margin-top:6px">🔑 Nhập chìa khoá Gemini</h2><div class="help"><ol style="line-height:1.5">'
++'<li>Mở trang <b>aistudio.google.com/apikey</b>, đăng nhập Gmail.</li><li>Bấm <b>“Create API key”</b> (Tạo chìa khoá). Nếu được hỏi chọn dự án, chọn dự án có sẵn hoặc tạo mới.</li><li>Bấm biểu tượng <b>sao chép</b> cạnh chìa khoá.</li><li>Quay lại app, dán vào ô dưới đây, bấm <b>“Kiểm tra và lưu”</b>.</li></ol></div>'
++'<a class="abtn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">🌐 Mở trang tạo chìa khoá</a>'
++'<div class="card"><label class="f" style="margin-top:0" for="aikey">Dán chìa khoá vào đây</label><input type="text" id="aikey" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Dán chìa khoá"><div id="aierr" class="r" style="margin:8px 0"></div><button class="btn-main btn-block" id="aisave" data-act="aisave">✅ Kiểm tra và lưu</button>'+(k?'<button class="btn-block btn-ghost" style="margin-top:10px" data-act="aicancel">Huỷ</button>':"")+'</div>'
++'<div class="card" style="background:var(--t5)"><b>⚠️ Lưu ý</b><ul style="padding-left:20px;margin:6px 0 0"><li>Chìa khoá chỉ lưu trên điện thoại này, không gửi cho ai.</li><li>Đừng chia sẻ chìa khoá cho người khác.</li><li>Gói miễn phí của Google có thể dùng nội dung trò chuyện để cải thiện sản phẩm. Đừng gửi thông tin riêng tư (số tài khoản, CMND...).</li></ul></div>';return}
+$app.innerHTML=topbar("Cài đặt AI","#/ai")+'<div class="card"><p class="muted" style="margin:0">Chìa khoá hiện tại</p><p style="font-size:20px;font-weight:700;letter-spacing:1px;margin:2px 0" id="aimask">'+e(maskKey(k))+'</p><p class="muted" style="margin:8px 0 0">Mô hình AI tự chọn</p><p style="font-weight:700;margin:2px 0" id="aimodel">'+e(st.model||"(chưa chọn)")+'</p><div id="aitest" style="margin:8px 0"></div><button class="btn-block" data-act="aitest">🔍 Kiểm tra lại</button><button class="btn-block" style="margin-top:10px" data-act="aichange">🔑 Đổi chìa khoá</button><button class="btn-block btn-bad" style="margin-top:10px" data-act="aidel">🗑️ Xoá chìa khoá</button></div>'
++'<div class="card"><div class="switch"><span><b>Hiện bản dịch tiếng Việt</b></span><input type="checkbox" id="aivi"'+(st.showVi?" checked":"")+'></div></div><button class="btn-main btn-block" data-go="#/ai">🤖 Mở trò chuyện</button>';
+document.getElementById("aivi").addEventListener("change",function(ev){S.ai.showVi=ev.target.checked;save()})}
+async function aiSaveKey(){var inp=document.getElementById("aikey"),er=document.getElementById("aierr"),b=document.getElementById("aisave"),v=inp.value.trim().replace(/\s+/g,"");er.textContent="";
+if(!v){er.textContent="Hãy dán chìa khoá vào ô trên.";return}
+b.disabled=true;b.textContent="Đang kiểm tra…";
+try{var m=await aiDiscover(v);if(!setKey(v)){er.textContent="Không lưu được chìa khoá (có thể đang dùng chế độ riêng tư).";b.disabled=false;b.textContent="✅ Kiểm tra và lưu";return}
+S.ai.model=m;save();AI.changing=false;toast("Chìa khoá hoạt động tốt ✓");go("#/ai")}
+catch(x){var t=document.getElementById("aierr");if(t){t.textContent=aiErrText(x||{}).replace("Vào Cài đặt AI để dán lại.","Hãy kiểm tra và dán lại.");b.disabled=false;b.textContent="✅ Kiểm tra và lưu"}}}
+async function aiRecheck(){var t=document.getElementById("aitest");t.innerHTML='<span class="muted">Đang kiểm tra…</span>';
+try{var m=await aiDiscover();t.innerHTML='<span class="g">Chìa khoá hoạt động tốt ✓</span>';var mm=document.getElementById("aimodel");if(mm)mm.textContent=m}
+catch(x){t.innerHTML='<span class="r">'+e(aiErrText(x||{}))+'</span>'}}
+function vAiMist(){var a=S.ai.mistakes.slice().reverse();
+$app.innerHTML=topbar("Lỗi hay gặp","#/ai")+(a.length?a.map(function(m){return'<div class="card"><small class="muted">'+e(m.date)+'</small><p style="margin:4px 0">✏️ <span style="text-decoration:line-through;color:var(--bad)">'+e(m.original)+'</span></p><p style="margin:4px 0">✅ <b>'+e(m.fixed)+'</b></p>'+(m.explainVi?'<p class="muted" style="margin:4px 0">'+e(m.explainVi)+'</p>':"")+'<div class="row" style="flex-wrap:wrap"><button class="btn-sm" data-act="say" data-t="'+e(m.fixed)+'" aria-label="Nghe">🔊 Nghe</button>'+(m.lesson&&gLesson(m.lesson)?'<button class="btn-sm" data-go="#/gram/'+e(m.lesson)+'">📘 Học Bài '+(gIdx(m.lesson)+1)+'</button>':"")+'</div></div>'}).join(""):'<div class="card center"><div style="font-size:46px">📝</div><p>Chưa có lỗi nào được ghi lại.</p><p class="muted">Khi AI sửa câu của bạn, các lỗi sẽ hiện ở đây để xem lại.</p></div>')}
+function aiAct(a,el,v){switch(a){
+case"aimode":if(S.ai.mode!==v){S.ai.mode=v;save();vAiChat()}break;
+case"ainew":if(AI.busy){toast("Đợi AI trả lời xong nhé");break}var ch0=aiChat();if(!ch0.msgs.length&&!ch0.scen){toast("Cuộc trò chuyện này đang trống");break}
+ask({title:"Bắt đầu cuộc trò chuyện mới?",text:"Cuộc trò chuyện hiện tại sẽ bị xoá.",ok:"Bắt đầu mới"}).then(function(r){if(!r)return;S.ai.chats[S.ai.mode]={msgs:[],scen:"",err:""};save();aiRender()});break;
+case"aisend":aiDoSend();break;
+case"aimic":aiMic();break;
+case"airetry":if(!AI.busy)aiRun(aiChat());break;
+case"aiscen":if(AI.busy)break;var c1=aiChat();c1.scen=v;c1.msgs=[];c1.err="";aiSend("Start the role-play now.",true);break;
+case"aiaddw":var mm=aiChat().msgs[+el.getAttribute("data-mi")],w=mm&&mm.data&&mm.data.newWords&&mm.data.newWords[+el.getAttribute("data-wi")];if(!w)break;
+if(aiHave(w.en)){toast("Từ này đã có rồi");aiRender();break}
+S.customWords.push({id:"u"+Date.now()+Math.floor(Math.random()*1000),topic:"cua-toi",en:w.en,ipa:"",pos:"",vi:w.vi,ex:"",exVi:""});save();toast("Đã thêm vào Từ của tôi");aiRender();break;
+case"aisave":aiSaveKey();break;
+case"aicancel":AI.changing=false;vAiSet();break;
+case"aichange":AI.changing=true;vAiSet();break;
+case"aitest":aiRecheck();break;
+case"aidel":ask({title:"Xoá chìa khoá?",text:"Chìa khoá sẽ bị xoá khỏi điện thoại này. Bạn cần dán lại để dùng AI.",ok:"Xoá",cls:"btn-bad"}).then(function(r){if(!r)return;delKey();S.ai.model="";save();AI.changing=false;toast("Đã xoá chìa khoá");vAiSet()});break;
+}}
+
 /* ---------- events ---------- */
 document.addEventListener("click",function(ev){unlock();var el=ev.target.closest("[data-go],[data-act],[data-close]");if(!el)return;
 if(el.hasAttribute("data-close")){document.querySelectorAll(".ov").forEach(function(o){o.remove()})}
 var g=el.getAttribute("data-go");if(g){if(el.hasAttribute("data-close"))document.querySelectorAll(".ov").forEach(function(o){o.remove()});if(g==="#/cards/session"&&sess&&sess.queue.length===0)sess=null;go(g);return}
 var a=el.getAttribute("data-act");if(!a)return;var v=el.getAttribute("data-v"),id=el.getAttribute("data-id");
+if(/^ai/.test(a)){aiAct(a,el,v);return}
 switch(a){
 case"say":speak(el.getAttribute("data-t"),S.settings.rate);break;
 case"flip":sess.flip=true;vSession();break;
